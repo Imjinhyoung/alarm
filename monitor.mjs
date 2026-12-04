@@ -258,6 +258,7 @@ async function collect(page, site, oldSite) {
   const items = new Map();
   for (const candidate of raw) {
     const title = clean(candidate.title);
+    if (site.id === "snu_isrc" && /^(?:접수|교육)\s*완료$/.test(title)) continue;
     const context = clean(candidate.context);
     const searchable = `${title} ${context}`;
     if (title.length < 5 || !site.accept.test(searchable) || site.reject.test(searchable)) continue;
@@ -280,7 +281,7 @@ async function collect(page, site, oldSite) {
       title: canonicalTitle,
       url: href || site.url,
       status: statusOf(searchable),
-      period: periodOf(searchable),
+      period: site.group === "school" ? "" : periodOf(searchable),
       context: context.slice(0, 500)
     };
     if (!existing || item.context.length > existing.context.length) items.set(key, item);

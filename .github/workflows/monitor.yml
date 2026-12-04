@@ -74,6 +74,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if ! grep -qE '^[-] \*\*[^*]+\*\*: .+' alert.md; then
+            echo "::warning::본문에 알림 항목이 없어 발송을 건너뜁니다."
+            exit 0
+          fi
           gh issue create \
             --title "교육·인턴 및 성균관대 새 공지 알림 ($(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M'))" \
             --body-file alert.md \
