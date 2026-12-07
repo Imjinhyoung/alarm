@@ -1,0 +1,21 @@
+name: 공고 138번 재발송 테스트
+on:
+  push:
+    paths: [.github/workflows/replay-138.yml]
+permissions:
+  issues: write
+jobs:
+  replay:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ALERT_RECIPIENT: ${{ github.repository_owner }}
+    steps:
+      - name: 기존 공고 본문으로 테스트 알림 생성
+        run: |
+          gh issue view 138 --json body --jq .body > original.md
+          test -s original.md
+          { printf '@%s\n\n기존 #138 공고 재발송 테스트입니다.\n\n' "$ALERT_RECIPIENT"; cat original.md; } |
+            gh issue create --title '[재발송 테스트] 12월 7일 교육·인턴 및 성균관대 공지 (#138)' --body-file -
