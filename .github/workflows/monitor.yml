@@ -73,25 +73,25 @@ jobs:
         if: steps.monitor.outputs.alert == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          ALERT_RECIPIENT: ${{ github.repository_owner }}
         run: |
           if ! grep -qE '^[-] \*\*[^*]+\*\*: .+' alert.md; then
             echo "::warning::본문에 알림 항목이 없어 발송을 건너뜁니다."
             exit 0
           fi
-          gh issue create \
+          { printf '@%s\n\n' "$ALERT_RECIPIENT"; cat alert.md; } | gh issue create \
             --title "교육·인턴 및 성균관대 새 공지 알림 ($(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M'))" \
-            --body-file alert.md \
-            --assignee "${{ github.repository_owner }}"
+            --body-file -
 
       - name: 이메일 수신 테스트 알림 생성
         if: github.event_name == 'workflow_dispatch' && inputs.send_test
         env:
           GH_TOKEN: ${{ github.token }}
+          ALERT_RECIPIENT: ${{ github.repository_owner }}
         run: |
           gh issue create \
             --title "[자동화 테스트] 교육·인턴 모집 알림" \
-            --body "GitHub Actions 봇이 발송한 이메일 수신 테스트입니다. 새 공고가 발견된 것은 아닙니다." \
-            --assignee "${{ github.repository_owner }}"
+            --body "$(printf '@%s\n\nGitHub Actions 이메일 본문 수신 테스트입니다.' "$ALERT_RECIPIENT")"
 
       - name: 사이트 오류 상태 반영
         if: steps.monitor.outcome == 'failure'
