@@ -71,7 +71,7 @@ const sites = [
     id: "snu_isrc",
     name: "서울대 ISRC 교육",
     url: "https://isrc.snu.ac.kr/edu/school/event/list?",
-    selectors: [".event_list_rg > ul > li", ".event_list_rg li", "a"],
+    selectors: ["#event_list_rg > ul.event-list > li.name p"],
     accept: /접수기간|모집안내|교육기간|인턴십/,
     reject: /개인정보|로그인|회원가입/
   },
@@ -229,12 +229,17 @@ async function collect(page, site, oldSite) {
   if (site.id === "boottent") {
     await page.locator(site.selectors[0]).first().waitFor({ state: "attached", timeout: 30000 });
   }
+  if (site.id === "snu_isrc") {
+    await page.locator(site.selectors[0]).first().waitFor({ state: "attached", timeout: 30000 });
+  }
   await page.waitForTimeout(site.id === "hace" ? 7000 : 2500);
 
   const raw = await page.evaluate(({ selectors }) => {
     const nodes = [...new Set(selectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
     const normalize = value => String(value ?? "").replace(/\s+/g, " ").trim();
     const nearestUsefulText = element => {
+      const eventCard = element.closest("#event_list_rg > ul.event-list");
+      if (eventCard) return normalize(eventCard.innerText || eventCard.textContent);
       let current = element;
       let best = normalize(element.innerText || element.textContent);
       for (let i = 0; i < 5 && current?.parentElement; i += 1) {
