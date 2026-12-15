@@ -1,6 +1,8 @@
 name: 교육·인턴 및 성균관대 공지 감시
 
 on:
+  push:
+    paths: [.github/workflows/monitor.yml]
   schedule:
     # 08:00 KST (23:00 UTC the previous day).
     - cron: "0 23 * * *"
@@ -22,7 +24,7 @@ concurrency:
 
 jobs:
   monitor:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     env:
       SITE_GROUP: all
     defaults:
@@ -51,7 +53,10 @@ jobs:
 
       - name: 무료 한국어 OCR 준비
         run: |
-          command -v tesseract >/dev/null || brew install tesseract
+          if ! command -v tesseract >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y tesseract-ocr
+          fi
           mkdir -p "$RUNNER_TEMP/linkareer-tessdata"
           for lang in kor eng; do
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$lang.traineddata" -o "$RUNNER_TEMP/linkareer-tessdata/$lang.traineddata"
