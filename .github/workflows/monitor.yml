@@ -1,8 +1,6 @@
 name: 교육·인턴 및 성균관대 공지 감시
 
 on:
-  push:
-    paths: [.github/workflows/monitor.yml]
   schedule:
     # 08:00 KST (23:00 UTC the previous day).
     - cron: "0 23 * * *"
